@@ -19,10 +19,13 @@ about what the application actually is, not a claim that it is always better.
 Run:  streamlit run ui/app.py
 """
 
+import os
 import sys
-import time
+import tempfile
+import uuid
 from pathlib import Path
 
+import requests
 import streamlit as st
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -74,12 +77,101 @@ BAND_COLOR = {"Critical": "#A33227", "High": "#C2542B",
               "Moderate": "#A97400", "Low": "#0E6E62"}
 
 
+API_URL = os.environ.get("CAREPULSE_API_URL", "").rstrip("/")
+
+
 @st.cache_resource
 def boot():
-    """Load the model once per session, not once per interaction."""
-    store.init_db()
-    risk_model.load_artifacts()
+    """
+    Load the model once per process, not once per interaction.
+    With CAREPULSE_API_URL set (as in the Docker image) the UI is a thin
+    client of the FastAPI service and loads no model at all, so a deployment
+    holds exactly one copy of the forest in memory.
+    """
+    if not API_URL:
+        store.init_db()
+        risk_model.load_artifacts()
     return True
+
+
+def _analyse_local(pdf_bytes, age, gender):
+    """Run the pipeline in-process (standalone mode: streamlit run ui/app.py)."""
+    tmp = Path(tempfile.gettempdir()) / f"carepulse_{uuid.uuid4().hex}.pdf"
+    tmp.write_bytes(pdf_bytes)
+    try:
+        extraction = extract_with_agent(str(tmp))
+    finally:
+        tmp.unlink(missing_ok=True)   # the PDF never persists
+
+    if extraction.get("escalation"):
+        return {"status": "escalated", "extraction": extraction}
+
+    params = extraction["parameters"]
+    if len(params) < 5:
+        return {"status": "error",
+                "message": f"Only {len(params)} test values could be read. "
+                           f"Please upload a complete pathology report."}
+
+    params["Age"] = age
+    if gender:
+        params["Gender"] = gender
+
+    prediction = risk_model.predict(params)
+    insurance = recommend_policies(prediction["predicted_conditions"])
+    if insurance.get("recommendations"):
+        insurance["recommendations"] = narrate_all(insurance["recommendations"])
+    return {"status": "ok", "extraction": extraction,
+            "prediction": prediction, "insurance": insurance}
+
+
+def _analyse_remote(pdf_bytes, filename, age, gender):
+    """Send the PDF to the FastAPI service and adapt its response."""
+    try:
+        r = requests.post(
+            f"{API_URL}/api/reports/analyse",
+            files={"report": (filename or "report.pdf", pdf_bytes, "application/pdf")},
+            data={"age": age, "gender": gender or ""},
+            timeout=300,
+        )
+        body = r.json()
+    except (requests.RequestException, ValueError):
+        return {"status": "error",
+                "message": "The analysis service is unavailable. Please try again shortly."}
+
+    if r.status_code == 202:
+        return {"status": "escalated", "extraction": {
+            "escalation": {"reason": body.get("reason", ""),
+                           "contradictions": body.get("contradictions", {})},
+            "audit_trail": body.get("audit_trail", []),
+        }}
+    if r.status_code != 200:
+        return {"status": "error",
+                "message": body.get("error") or body.get("detail")
+                           or f"The report could not be processed (HTTP {r.status_code})."}
+
+    ex, a = body["extraction"], body["assessment"]
+    return {
+        "status": "ok",
+        "extraction": {
+            "parameters": ex["parameters"],
+            "stats": {"parameters_found": ex["parameters_found"]},
+            "attempts_used": ex["attempts_used"],
+            "mean_confidence": ex["mean_confidence"],
+            "audit_trail": ex["audit_trail"],
+        },
+        "prediction": {
+            "predicted_conditions": a["conditions"],
+            "rules_cross_check": a.get("rules_cross_check") or {},
+            "disclaimer": body["disclaimer"],
+        },
+        "insurance": body["insurance"],
+    }
+
+
+def analyse(pdf_bytes, filename, age, gender):
+    if API_URL:
+        return _analyse_remote(pdf_bytes, filename, age, gender)
+    return _analyse_local(pdf_bytes, age, gender)
 
 
 def fmt_inr(n):
@@ -104,138 +196,126 @@ age = c1.number_input("Age", min_value=1, max_value=120, value=45)
 gender = c2.selectbox("Sex", ["", "Male", "Female"])
 
 if uploaded and st.button("Read my report", type="primary"):
-    tmp = Path("/tmp") / f"carepulse_{int(time.time())}.pdf"
-    tmp.write_bytes(uploaded.getvalue())
+    with st.spinner("Reading the report and assessing risk..."):
+        result = analyse(uploaded.getvalue(), uploaded.name, age, gender)
 
-    try:
-        with st.spinner("Reading the report..."):
-            extraction = extract_with_agent(str(tmp))
+    if result["status"] == "error":
+        st.error(result["message"])
+        st.stop()
 
-        # ---- The agent asked for a human -------------------------------
-        if extraction.get("escalation"):
-            esc = extraction["escalation"]
-            st.error("This report has been sent for manual review.")
-            st.write(f"**Why:** {esc['reason']}")
+    extraction = result["extraction"]
 
-            for field, why in esc.get("contradictions", {}).items():
-                st.warning(f"**{field}** — {why}")
+    # ---- The agent asked for a human -----------------------------------
+    if result["status"] == "escalated":
+        esc = extraction["escalation"]
+        st.error("This report has been sent for manual review.")
+        st.write(f"**Why:** {esc['reason']}")
 
-            with st.expander("What the system tried"):
-                for step in extraction["audit_trail"]:
-                    st.write(f"{step['attempt']}. `{step['strategy']}` — "
-                             f"{step.get('accepted', 0)} accepted, "
-                             f"{step.get('rejected', 0)} rejected → "
-                             f"{step.get('decision', '')}")
-            st.stop()
+        for field, why in esc.get("contradictions", {}).items():
+            st.warning(f"**{field}** — {why}")
 
-        params = extraction["parameters"]
-        if len(params) < 5:
-            st.error(f"Only {len(params)} test values could be read. "
-                     f"Please upload a complete pathology report.")
-            st.stop()
-
-        params["Age"] = age
-        if gender:
-            params["Gender"] = gender
-
-        with st.spinner("Assessing risk..."):
-            prediction = risk_model.predict(params)
-            insurance = recommend_policies(prediction["predicted_conditions"])
-            if insurance.get("recommendations"):
-                insurance["recommendations"] = narrate_all(insurance["recommendations"])
-
-        # ---- Extraction summary ----------------------------------------
-        m1, m2, m3 = st.columns(3)
-        m1.metric("Values read", extraction["stats"]["parameters_found"])
-        m2.metric("Attempts", extraction["attempts_used"])
-        m3.metric("Mean confidence", f"{extraction['mean_confidence']:.0%}")
-
-        # ---- Assessment -------------------------------------------------
-        st.subheader("Assessment")
-        conditions = prediction["predicted_conditions"]
-
-        if not conditions:
-            st.success("Nothing crossed the reporting threshold in this report.")
-        else:
-            for c in conditions:
-                col_a, col_b = st.columns([3, 1])
-                colour = BAND_COLOR.get(c["risk_band"], "#545C60")
-                col_a.markdown(
-                    f"<span style='border-left:3px solid {colour};padding-left:8px'>"
-                    f"{c['disease']}</span>", unsafe_allow_html=True)
-                col_b.markdown(f"**{c['risk_percent']}%** · {c['risk_band']}")
-                st.progress(min(1.0, c["probability"]))
-
-        # ---- Independent rules cross-check ------------------------------
-        cc = prediction.get("rules_cross_check", {})
-        if cc.get("available") and cc.get("model_missed"):
-            st.info(
-                "**Second opinion:** deterministic clinical thresholds also "
-                f"flagged **{', '.join(cc['model_missed'])}**, which the model "
-                "did not. Worth raising with a doctor."
-            )
-
-        # ---- Parameter table --------------------------------------------
-        st.subheader("What your report says")
-        rows = []
-        for key, value in params.items():
-            if key not in REFERENCE:
-                continue
-            low, high, unit = REFERENCE[key]
-            state = "Low" if value < low else ("High" if value > high else "Normal")
-            rows.append({
-                "Test": LABEL.get(key, key.replace("_", " ")),
-                "Result": f"{value:,g} {unit}",
-                "Normal range": f"{low}-{high}",
-                "Status": state,
-            })
-        flagged = sum(1 for r in rows if r["Status"] != "Normal")
-        st.caption(f"{flagged} of {len(rows)} values fall outside the normal range")
-        st.dataframe(rows, use_container_width=True, hide_index=True)
-
-        # ---- Insurance ---------------------------------------------------
-        st.subheader("Cover that fits these risks")
-        if insurance.get("estimated_treatment_exposure_inr"):
-            st.caption("Estimated treatment exposure for the flagged conditions: "
-                       + fmt_inr(insurance["estimated_treatment_exposure_inr"]))
-
-        for i, rec in enumerate(insurance.get("recommendations", []), start=1):
-            p = rec["policy"]
-            elig = rec["eligibility"]
-            with st.container(border=True):
-                head, score = st.columns([3, 1])
-                head.markdown(f"**{p['policyName']}**  \n{p['insurer']} · {p.get('planType','')}")
-                if rec["score"] is not None:
-                    score.metric("Suitability", f"{rec['score']}/100")
-
-                if rec.get("explanation"):
-                    st.write(rec["explanation"]["text"])
-
-                f1, f2, f3, f4 = st.columns(4)
-                f1.caption(f"**Waiting**  \n{p.get('preExistingWaitingMonths')} months")
-                f2.caption(f"**Cover to**  \n{fmt_inr(max(p.get('sumInsuredOptions') or [0]))}")
-                f3.caption(f"**Claims**  \n{p.get('claimSettlementRatio')}%")
-                f4.caption(f"**Co-pay**  \n{p.get('coPayPercent') or 0}%")
-
-                if not elig["eligible"]:
-                    st.warning("An adviser will review this one before anything is decided.")
-
-                if elig["findings"]:
-                    with st.expander(f"Why — {len(elig['findings'])} rule(s) applied"):
-                        for f in elig["findings"]:
-                            st.write(f"`{f['rule_id']}` ({f['severity']}) — {f['detail']}")
-
-        st.caption(prediction["disclaimer"])
-
-        with st.expander("How the report was read"):
+        with st.expander("What the system tried"):
             for step in extraction["audit_trail"]:
                 st.write(f"{step['attempt']}. `{step['strategy']}` — "
                          f"{step.get('accepted', 0)} accepted, "
                          f"{step.get('rejected', 0)} rejected → "
                          f"{step.get('decision', '')}")
+        st.stop()
 
-    finally:
-        tmp.unlink(missing_ok=True)   # the PDF never persists
+    params = extraction["parameters"]
+    prediction = result["prediction"]
+    insurance = result["insurance"]
+
+    # ---- Extraction summary ----------------------------------------
+    m1, m2, m3 = st.columns(3)
+    m1.metric("Values read", extraction["stats"]["parameters_found"])
+    m2.metric("Attempts", extraction["attempts_used"])
+    m3.metric("Mean confidence", f"{extraction['mean_confidence']:.0%}")
+
+    # ---- Assessment -------------------------------------------------
+    st.subheader("Assessment")
+    conditions = prediction["predicted_conditions"]
+
+    if not conditions:
+        st.success("Nothing crossed the reporting threshold in this report.")
+    else:
+        for c in conditions:
+            col_a, col_b = st.columns([3, 1])
+            colour = BAND_COLOR.get(c["risk_band"], "#545C60")
+            col_a.markdown(
+                f"<span style='border-left:3px solid {colour};padding-left:8px'>"
+                f"{c['disease']}</span>", unsafe_allow_html=True)
+            col_b.markdown(f"**{c['risk_percent']}%** · {c['risk_band']}")
+            st.progress(min(1.0, c["probability"]))
+
+    # ---- Independent rules cross-check ------------------------------
+    cc = prediction.get("rules_cross_check", {})
+    if cc.get("available") and cc.get("model_missed"):
+        st.info(
+            "**Second opinion:** deterministic clinical thresholds also "
+            f"flagged **{', '.join(cc['model_missed'])}**, which the model "
+            "did not. Worth raising with a doctor."
+        )
+
+    # ---- Parameter table --------------------------------------------
+    st.subheader("What your report says")
+    rows = []
+    for key, value in params.items():
+        if key not in REFERENCE:
+            continue
+        low, high, unit = REFERENCE[key]
+        state = "Low" if value < low else ("High" if value > high else "Normal")
+        rows.append({
+            "Test": LABEL.get(key, key.replace("_", " ")),
+            "Result": f"{value:,g} {unit}",
+            "Normal range": f"{low}-{high}",
+            "Status": state,
+        })
+    flagged = sum(1 for r in rows if r["Status"] != "Normal")
+    st.caption(f"{flagged} of {len(rows)} values fall outside the normal range")
+    st.dataframe(rows, use_container_width=True, hide_index=True)
+
+    # ---- Insurance ---------------------------------------------------
+    st.subheader("Cover that fits these risks")
+    if insurance.get("estimated_treatment_exposure_inr"):
+        st.caption("Estimated treatment exposure for the flagged conditions: "
+                   + fmt_inr(insurance["estimated_treatment_exposure_inr"]))
+
+    for i, rec in enumerate(insurance.get("recommendations", []), start=1):
+        p = rec["policy"]
+        elig = rec["eligibility"]
+        with st.container(border=True):
+            head, score = st.columns([3, 1])
+            head.markdown(f"**{p['policyName']}**  \n{p['insurer']} · {p.get('planType','')}")
+            if rec["score"] is not None:
+                score.metric("Suitability", f"{rec['score']}/100")
+
+            if rec.get("explanation"):
+                st.write(rec["explanation"]["text"])
+
+            f1, f2, f3, f4 = st.columns(4)
+            f1.caption(f"**Waiting**  \n{p.get('preExistingWaitingMonths')} months")
+            f2.caption(f"**Cover to**  \n{fmt_inr(max(p.get('sumInsuredOptions') or [0]))}")
+            f3.caption(f"**Claims**  \n{p.get('claimSettlementRatio')}%")
+            f4.caption(f"**Co-pay**  \n{p.get('coPayPercent') or 0}%")
+
+            if not elig["eligible"]:
+                st.warning("An adviser will review this one before anything is decided.")
+
+            if elig["findings"]:
+                with st.expander(f"Why — {len(elig['findings'])} rule(s) applied"):
+                    for f in elig["findings"]:
+                        st.write(f"`{f['rule_id']}` ({f['severity']}) — {f['detail']}")
+
+    st.caption(prediction["disclaimer"])
+
+    with st.expander("How the report was read"):
+        for step in extraction["audit_trail"]:
+            st.write(f"{step['attempt']}. `{step['strategy']}` — "
+                     f"{step.get('accepted', 0)} accepted, "
+                     f"{step.get('rejected', 0)} rejected → "
+                     f"{step.get('decision', '')}")
+
 
 st.divider()
 st.caption("CarePulse is a study project, not a medical device. "

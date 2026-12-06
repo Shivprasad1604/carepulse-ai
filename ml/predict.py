@@ -23,6 +23,7 @@ Usage:
 import sys
 import json
 import os
+import functools
 import numpy as np
 import pandas as pd
 import joblib
@@ -43,7 +44,11 @@ RISK_BANDS = [
 ]
 
 
+@functools.lru_cache(maxsize=1)
 def load_artifacts():
+    """Loaded once per process and reused: the forest is ~50MB on disk and
+    several times that in memory, so reloading it per request doubles peak
+    memory and adds seconds of latency."""
     model  = joblib.load(os.path.join(MODEL_DIR, "risk_model.pkl"))
     scaler = joblib.load(os.path.join(MODEL_DIR, "scaler.pkl"))
     mlb    = joblib.load(os.path.join(MODEL_DIR, "label_binarizer.pkl"))

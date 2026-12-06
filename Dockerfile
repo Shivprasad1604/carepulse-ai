@@ -21,7 +21,8 @@ RUN cd ml && python train_model.py > /tmp/train.log 2>&1 \
 FROM python:3.12-slim
 ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 \
     PATH="/opt/venv/bin:$PATH" PORT=7860 \
-    STREAMLIT_BROWSER_GATHER_USAGE_STATS=false
+    STREAMLIT_BROWSER_GATHER_USAGE_STATS=false \
+    MALLOC_ARENA_MAX=2
 RUN apt-get update \
  && apt-get install -y --no-install-recommends tesseract-ocr nginx-light curl \
  && rm -rf /var/lib/apt/lists/* \

@@ -250,17 +250,27 @@ def strategy_ocr(doc, targets=None, dpi=300):
     try:
         import pytesseract
         from PIL import Image
-        import io
     except ImportError:
         return {}, ""
 
     chunks = []
     for page in doc:
-        pix = page.get_pixmap(dpi=dpi)
-        img = Image.open(io.BytesIO(pix.tobytes("png")))
+        # Memory matters here: an A4 page at 600 DPI is ~35 megapixels.
+        # Pixels are wrapped directly instead of a PNG encode/decode round
+        # trip (identical pixels, two fewer full-page copies), and the 600 DPI
+        # pass renders greyscale up front - a third of the size of RGB and,
+        # once binarised, pixel-identical to RGB -> greyscale (verified on
+        # every sample report). Together this keeps OCR inside a 512MB host.
         if dpi >= 600:
-            img = img.convert("L")                       # greyscale
+            pix = page.get_pixmap(dpi=dpi, colorspace=fitz.csGRAY)
+            img = Image.frombytes("L", (pix.width, pix.height), pix.samples)
+            del pix
             img = img.point(lambda x: 0 if x < 160 else 255)   # binarise
+        else:
+            pix = page.get_pixmap(dpi=dpi)
+            mode = "RGBA" if pix.alpha else "RGB"
+            img = Image.frombytes(mode, (pix.width, pix.height), pix.samples)
+            del pix
 
         # Tesseract's plain image_to_string reads a table COLUMN BY COLUMN:
         # every test name first, then every value. Names and values therefore

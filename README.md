@@ -158,10 +158,38 @@ docker compose up --build        # -> http://localhost:7860
 | `http://localhost:7860/docs` | Interactive API docs |
 | `http://localhost:7860/api/health` | Health check |
 
-### Continuous integration and delivery
+Run the UI on its own with `streamlit run ui/app.py`. It then loads the model
+in-process. With `CAREPULSE_API_URL` set, it calls that API instead.
+
+### Live deployment
+
+**https://carepulse-ai-q044.onrender.com** (UI) ·
+[`/docs`](https://carepulse-ai-q044.onrender.com/docs) (API) ·
+[`/api/health`](https://carepulse-ai-q044.onrender.com/api/health)
+
+Hosted on Render's free tier (Docker, 512MB RAM, 0.1 CPU), which redeploys on
+every push to `main`. A free instance sleeps after 15 minutes idle, so the
+first request after that takes about a minute.
+
+**Fitting in 512MB.** The UI is a thin client of the API inside the container
+(`CAREPULSE_API_URL`), so the forest is loaded once, in one process, and
+cached (`lru_cache` on `load_artifacts`). OCR wraps the rendered pixels
+directly rather than round-tripping through PNG, and the 600 DPI pass renders
+greyscale up front, which is pixel-identical after binarisation. Measured
+under a hard 512MB limit with swap off: about 320MB idle and a 457MB API peak
+on the OCR path. CI runs the container under that same limit.
+
+### Continuous integration
 
 | Workflow | Trigger | Does |
 |---|---|---|
+| `CI` | every push and PR | trains the model (cached), runs `pytest`, builds the Docker image, starts it under a 512MB limit and sends real PDFs, including the OCR path, through the proxy |
+| `Deploy to Hugging Face Spaces` | manual | optional second host. Free HF accounts currently get no Spaces CPU quota, so it needs a PRO account plus an `HF_TOKEN` secret and `HF_SPACE` variable |
+
+The same image runs unchanged on any host that sets `$PORT` (Render, Railway,
+Fly.io, Cloud Run, Hugging Face).
+
+---|---|---|
 | `CI` | every push and PR | trains the model (cached), runs `pytest`, builds the Docker image, starts it and analyses a real PDF through the proxy |
 | `Deploy` | CI green on `main` | pushes a snapshot to a Hugging Face Space (Docker SDK, free CPU tier) |
 

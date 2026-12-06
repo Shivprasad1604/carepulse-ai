@@ -20,6 +20,7 @@ pydantic>=2.9.2
 
 # --- User interface ---
 streamlit>=1.38.0
+requests>=2.32           # UI -> API calls when CAREPULSE_API_URL is set
 
 # --- Machine learning ---
 pandas>=2.2.2

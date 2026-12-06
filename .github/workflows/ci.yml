@@ -66,12 +66,14 @@ jobs:
 
       - name: Smoke test the running container
         run: |
-          docker run -d --name cp -p 7860:7860 carepulse-ai:ci
+          # Same memory ceiling as the free hosting tier (Render: 512MB)
+          docker run -d --name cp --memory=512m --memory-swap=512m -p 7860:7860 carepulse-ai:ci
           for i in $(seq 1 60); do
             curl -fsS localhost:7860/api/health && break || sleep 2
           done
           echo
-          curl -fsS localhost:7860/api/health | grep -q '"model_loaded":true'
+          health=$(curl -fsS localhost:7860/api/health)
+          grep -q '"model_loaded":true' <<< "$health"
           curl -fsS -o /dev/null localhost:7860/                     # Streamlit UI
           curl -fsS -o /dev/null localhost:7860/docs                 # Swagger UI
           code=$(curl -s -o /tmp/r.json -w '%{http_code}' \
@@ -79,6 +81,16 @@ jobs:
             localhost:7860/api/reports/analyse)
           test "$code" = 200 || { cat /tmp/r.json; exit 1; }
           echo "PDF analysed through the proxy: HTTP $code"
+          # The OCR path is the memory-heavy one: it must escalate, not crash
+          for f in broken_unreadable report_healthy broken_unreadable; do
+            code=$(curl -s -o /dev/null -w "%{http_code}" \
+              -F "report=@ml/sample_reports/$f.pdf;type=application/pdf" \
+              localhost:7860/api/reports/analyse)
+            echo "$f -> $code"
+            case "$code" in 200|202) ;; *) exit 1;; esac
+          done
+          test "$(docker inspect -f "{{.State.OOMKilled}}" cp)" = false
+          docker stats cp --no-stream
 
       - name: Container logs
         if: always()
