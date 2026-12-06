@@ -1,0 +1,78 @@
+name: Deploy to Hugging Face Spaces
+
+# Runs after CI passes on main. Needs, in repo Settings -> Secrets and variables -> Actions:
+#   secret   HF_TOKEN  - a Hugging Face access token with "write" scope
+#   variable HF_SPACE  - e.g. your-hf-username/carepulse-ai
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    environment:
+      name: huggingface
+      url: https://huggingface.co/spaces/${{ vars.HF_SPACE }}
+    env:
+      HF_TOKEN: ${{ secrets.HF_TOKEN }}
+      HF_SPACE: ${{ vars.HF_SPACE }}
+      DEPLOY_SHA: ${{ github.event.workflow_run.head_sha || github.sha }}
+    steps:
+      - name: Check configuration
+        run: |
+          if [ -z "$HF_TOKEN" ] || [ -z "$HF_SPACE" ]; then
+            echo "::error::Set the HF_TOKEN secret and HF_SPACE variable to enable deploys."
+            exit 1
+          fi
+
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+
+      - name: Create the Space if it does not exist
+        run: |
+          pip install -q huggingface_hub
+          python - <<'PY'
+          import os
+          from huggingface_hub import create_repo
+          create_repo(os.environ["HF_SPACE"], repo_type="space", space_sdk="docker",
+                      exist_ok=True, token=os.environ["HF_TOKEN"])
+          PY
+
+      # Spaces read their config from YAML front matter in README.md. It is
+      # added only on the deploy copy so the GitHub README stays clean.
+      - name: Push snapshot to the Space
+        run: |
+          { cat <<'YAML'
+          ---
+          title: CarePulse AI
+          emoji: 🩺
+          colorFrom: red
+          colorTo: indigo
+          sdk: docker
+          app_port: 7860
+          pinned: false
+          short_description: Lab report PDF to health risk and insurance match
+          ---
+
+          YAML
+            cat README.md; } > README.hf.md
+          mv README.hf.md README.md
+          rm -rf .git
+          git init -q -b main
+          git config user.name  "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -qm "Deploy ${DEPLOY_SHA::7} from GitHub"
+          git push --force "https://user:${HF_TOKEN}@huggingface.co/spaces/${HF_SPACE}" main
+          echo "Deployed -> https://huggingface.co/spaces/${HF_SPACE}"

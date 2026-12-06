@@ -1,0 +1,318 @@
+[
+  {
+    "policyName": "SecureHealth Optima Plus",
+    "insurer": "Meridian General Insurance",
+    "planType": "Individual",
+    "sumInsuredOptions": [
+      500000,
+      1000000,
+      1500000,
+      2500000
+    ],
+    "annualPremium": {
+      "min": 9800,
+      "max": 26400
+    },
+    "preExistingWaitingMonths": 24,
+    "initialWaitingDays": 30,
+    "specificDiseaseWaitingMonths": 24,
+    "roomRentLimit": "Single private room, no cap",
+    "coPayPercent": 0,
+    "noClaimBonusPercent": 50,
+    "dayCareProcedures": 586,
+    "diseasesCovered": [
+      "Diabetes",
+      "Hypertension",
+      "Heart Disease",
+      "Dyslipidemia",
+      "Chronic Kidney Disease",
+      "Liver Disease",
+      "Hypothyroidism",
+      "Anemia",
+      "Bacterial Infection",
+      "Viral Infection",
+      "Dengue",
+      "Malaria",
+      "Fatty Liver",
+      "Gout",
+      "Electrolyte Imbalance"
+    ],
+    "diseasesExcluded": [],
+    "maternityCovered": false,
+    "opdCovered": true,
+    "preHospitalisationDays": 60,
+    "postHospitalisationDays": 180,
+    "networkHospitals": 11500,
+    "claimSettlementRatio": 96.4
+  },
+  {
+    "policyName": "MetaboCare Diabetes Shield",
+    "insurer": "Aarogya Life Assurance",
+    "planType": "Individual",
+    "sumInsuredOptions": [
+      300000,
+      500000,
+      1000000
+    ],
+    "annualPremium": {
+      "min": 12500,
+      "max": 24000
+    },
+    "preExistingWaitingMonths": 12,
+    "initialWaitingDays": 30,
+    "specificDiseaseWaitingMonths": 12,
+    "roomRentLimit": "1% of sum insured per day",
+    "coPayPercent": 10,
+    "noClaimBonusPercent": 25,
+    "dayCareProcedures": 420,
+    "diseasesCovered": [
+      "Diabetes",
+      "Prediabetes",
+      "Hypertension",
+      "Dyslipidemia",
+      "Obesity Risk",
+      "Chronic Kidney Disease",
+      "Heart Disease"
+    ],
+    "diseasesExcluded": [
+      "Leukemia Risk",
+      "Thalassemia"
+    ],
+    "maternityCovered": false,
+    "opdCovered": true,
+    "preHospitalisationDays": 30,
+    "postHospitalisationDays": 90,
+    "networkHospitals": 7200,
+    "claimSettlementRatio": 93.1
+  },
+  {
+    "policyName": "CardioGuard Critical Cover",
+    "insurer": "Nirvana Health Insurance",
+    "planType": "Critical Illness",
+    "sumInsuredOptions": [
+      1000000,
+      2000000,
+      5000000
+    ],
+    "annualPremium": {
+      "min": 15200,
+      "max": 48000
+    },
+    "preExistingWaitingMonths": 48,
+    "initialWaitingDays": 90,
+    "specificDiseaseWaitingMonths": 24,
+    "roomRentLimit": "No cap",
+    "coPayPercent": 0,
+    "noClaimBonusPercent": 100,
+    "dayCareProcedures": 540,
+    "diseasesCovered": [
+      "Heart Disease",
+      "Chronic Kidney Disease",
+      "Liver Disease",
+      "Leukemia Risk",
+      "Pancreatitis Risk",
+      "Hypertension"
+    ],
+    "diseasesExcluded": [],
+    "maternityCovered": false,
+    "opdCovered": false,
+    "preHospitalisationDays": 60,
+    "postHospitalisationDays": 180,
+    "networkHospitals": 9800,
+    "claimSettlementRatio": 97.8
+  },
+  {
+    "policyName": "FamilyFirst Floater 360",
+    "insurer": "Meridian General Insurance",
+    "planType": "Family Floater",
+    "sumInsuredOptions": [
+      500000,
+      1000000,
+      2000000
+    ],
+    "annualPremium": {
+      "min": 18900,
+      "max": 41000
+    },
+    "preExistingWaitingMonths": 36,
+    "initialWaitingDays": 30,
+    "specificDiseaseWaitingMonths": 24,
+    "roomRentLimit": "Single private room",
+    "coPayPercent": 0,
+    "noClaimBonusPercent": 50,
+    "dayCareProcedures": 586,
+    "diseasesCovered": [
+      "Anemia",
+      "Iron Deficiency",
+      "Vitamin D Deficiency",
+      "Vitamin B12 Deficiency",
+      "Bacterial Infection",
+      "Viral Infection",
+      "Dengue",
+      "Malaria",
+      "Hypothyroidism",
+      "Hyperthyroidism",
+      "Allergy",
+      "Diabetes",
+      "Hypertension"
+    ],
+    "diseasesExcluded": [],
+    "maternityCovered": true,
+    "opdCovered": true,
+    "preHospitalisationDays": 60,
+    "postHospitalisationDays": 90,
+    "networkHospitals": 11500,
+    "claimSettlementRatio": 96.4
+  },
+  {
+    "policyName": "VitalCare Essential",
+    "insurer": "Suraksha Bharat Insurance",
+    "planType": "Individual",
+    "sumInsuredOptions": [
+      200000,
+      300000,
+      500000
+    ],
+    "annualPremium": {
+      "min": 5400,
+      "max": 11200
+    },
+    "preExistingWaitingMonths": 48,
+    "initialWaitingDays": 30,
+    "specificDiseaseWaitingMonths": 36,
+    "roomRentLimit": "Rs 4000 per day",
+    "coPayPercent": 20,
+    "noClaimBonusPercent": 10,
+    "dayCareProcedures": 180,
+    "diseasesCovered": [
+      "Bacterial Infection",
+      "Viral Infection",
+      "Dengue",
+      "Malaria",
+      "Anemia",
+      "Gout",
+      "Electrolyte Imbalance",
+      "Allergy"
+    ],
+    "diseasesExcluded": [
+      "Diabetes",
+      "Heart Disease"
+    ],
+    "maternityCovered": false,
+    "opdCovered": false,
+    "preHospitalisationDays": 30,
+    "postHospitalisationDays": 60,
+    "networkHospitals": 4100,
+    "claimSettlementRatio": 88.9
+  },
+  {
+    "policyName": "RenalCare Nephro Plan",
+    "insurer": "Aarogya Life Assurance",
+    "planType": "Individual",
+    "sumInsuredOptions": [
+      1000000,
+      1500000,
+      3000000
+    ],
+    "annualPremium": {
+      "min": 21000,
+      "max": 52000
+    },
+    "preExistingWaitingMonths": 24,
+    "initialWaitingDays": 30,
+    "specificDiseaseWaitingMonths": 12,
+    "roomRentLimit": "No cap",
+    "coPayPercent": 5,
+    "noClaimBonusPercent": 50,
+    "dayCareProcedures": 480,
+    "diseasesCovered": [
+      "Chronic Kidney Disease",
+      "Diabetes",
+      "Hypertension",
+      "Electrolyte Imbalance",
+      "Anemia",
+      "Gout"
+    ],
+    "diseasesExcluded": [],
+    "maternityCovered": false,
+    "opdCovered": true,
+    "preHospitalisationDays": 60,
+    "postHospitalisationDays": 180,
+    "networkHospitals": 6800,
+    "claimSettlementRatio": 94.7
+  },
+  {
+    "policyName": "HepatoShield Liver Plan",
+    "insurer": "Nirvana Health Insurance",
+    "planType": "Individual",
+    "sumInsuredOptions": [
+      500000,
+      1000000
+    ],
+    "annualPremium": {
+      "min": 13400,
+      "max": 27500
+    },
+    "preExistingWaitingMonths": 24,
+    "initialWaitingDays": 30,
+    "specificDiseaseWaitingMonths": 18,
+    "roomRentLimit": "2% of sum insured per day",
+    "coPayPercent": 0,
+    "noClaimBonusPercent": 30,
+    "dayCareProcedures": 350,
+    "diseasesCovered": [
+      "Liver Disease",
+      "Fatty Liver",
+      "Pancreatitis Risk",
+      "Dyslipidemia",
+      "Obesity Risk",
+      "Diabetes"
+    ],
+    "diseasesExcluded": [],
+    "maternityCovered": false,
+    "opdCovered": false,
+    "preHospitalisationDays": 45,
+    "postHospitalisationDays": 90,
+    "networkHospitals": 5600,
+    "claimSettlementRatio": 95.2
+  },
+  {
+    "policyName": "SeniorSecure Silver Years",
+    "insurer": "Suraksha Bharat Insurance",
+    "planType": "Senior Citizen",
+    "sumInsuredOptions": [
+      300000,
+      500000,
+      1000000
+    ],
+    "annualPremium": {
+      "min": 24000,
+      "max": 61000
+    },
+    "preExistingWaitingMonths": 24,
+    "initialWaitingDays": 30,
+    "specificDiseaseWaitingMonths": 24,
+    "roomRentLimit": "Rs 6000 per day",
+    "coPayPercent": 20,
+    "noClaimBonusPercent": 10,
+    "dayCareProcedures": 300,
+    "diseasesCovered": [
+      "Diabetes",
+      "Hypertension",
+      "Heart Disease",
+      "Chronic Kidney Disease",
+      "Hypothyroidism",
+      "Anemia",
+      "Gout",
+      "Dyslipidemia",
+      "Vitamin D Deficiency"
+    ],
+    "diseasesExcluded": [],
+    "maternityCovered": false,
+    "opdCovered": true,
+    "preHospitalisationDays": 30,
+    "postHospitalisationDays": 60,
+    "networkHospitals": 4100,
+    "claimSettlementRatio": 91.3
+  }
+]

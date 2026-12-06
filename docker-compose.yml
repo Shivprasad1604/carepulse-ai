@@ -1,0 +1,10 @@
+# docker compose up --build   ->  http://localhost:7860
+services:
+  carepulse:
+    build: .
+    image: carepulse-ai:latest
+    ports: ["7860:7860"]
+    env_file:
+      - path: .env
+        required: false
+    restart: unless-stopped

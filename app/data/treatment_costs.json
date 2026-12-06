@@ -1,0 +1,152 @@
+[
+  {
+    "disease": "Diabetes",
+    "avgAnnualCostINR": 48000,
+    "hospitalisationCostINR": 95000,
+    "chronic": true
+  },
+  {
+    "disease": "Prediabetes",
+    "avgAnnualCostINR": 12000,
+    "hospitalisationCostINR": 0,
+    "chronic": false
+  },
+  {
+    "disease": "Heart Disease",
+    "avgAnnualCostINR": 120000,
+    "hospitalisationCostINR": 450000,
+    "chronic": true
+  },
+  {
+    "disease": "Hypertension",
+    "avgAnnualCostINR": 26000,
+    "hospitalisationCostINR": 70000,
+    "chronic": true
+  },
+  {
+    "disease": "Dyslipidemia",
+    "avgAnnualCostINR": 18000,
+    "hospitalisationCostINR": 40000,
+    "chronic": true
+  },
+  {
+    "disease": "Chronic Kidney Disease",
+    "avgAnnualCostINR": 350000,
+    "hospitalisationCostINR": 800000,
+    "chronic": true
+  },
+  {
+    "disease": "Liver Disease",
+    "avgAnnualCostINR": 140000,
+    "hospitalisationCostINR": 380000,
+    "chronic": true
+  },
+  {
+    "disease": "Fatty Liver",
+    "avgAnnualCostINR": 22000,
+    "hospitalisationCostINR": 55000,
+    "chronic": true
+  },
+  {
+    "disease": "Anemia",
+    "avgAnnualCostINR": 14000,
+    "hospitalisationCostINR": 35000,
+    "chronic": false
+  },
+  {
+    "disease": "Iron Deficiency",
+    "avgAnnualCostINR": 9000,
+    "hospitalisationCostINR": 20000,
+    "chronic": false
+  },
+  {
+    "disease": "Vitamin D Deficiency",
+    "avgAnnualCostINR": 6000,
+    "hospitalisationCostINR": 0,
+    "chronic": false
+  },
+  {
+    "disease": "Vitamin B12 Deficiency",
+    "avgAnnualCostINR": 8000,
+    "hospitalisationCostINR": 0,
+    "chronic": false
+  },
+  {
+    "disease": "Hypothyroidism",
+    "avgAnnualCostINR": 15000,
+    "hospitalisationCostINR": 25000,
+    "chronic": true
+  },
+  {
+    "disease": "Hyperthyroidism",
+    "avgAnnualCostINR": 28000,
+    "hospitalisationCostINR": 90000,
+    "chronic": true
+  },
+  {
+    "disease": "Bacterial Infection",
+    "avgAnnualCostINR": 18000,
+    "hospitalisationCostINR": 60000,
+    "chronic": false
+  },
+  {
+    "disease": "Viral Infection",
+    "avgAnnualCostINR": 10000,
+    "hospitalisationCostINR": 45000,
+    "chronic": false
+  },
+  {
+    "disease": "Dengue",
+    "avgAnnualCostINR": 55000,
+    "hospitalisationCostINR": 110000,
+    "chronic": false
+  },
+  {
+    "disease": "Malaria",
+    "avgAnnualCostINR": 32000,
+    "hospitalisationCostINR": 75000,
+    "chronic": false
+  },
+  {
+    "disease": "Gout",
+    "avgAnnualCostINR": 16000,
+    "hospitalisationCostINR": 30000,
+    "chronic": true
+  },
+  {
+    "disease": "Obesity Risk",
+    "avgAnnualCostINR": 20000,
+    "hospitalisationCostINR": 250000,
+    "chronic": true
+  },
+  {
+    "disease": "Allergy",
+    "avgAnnualCostINR": 11000,
+    "hospitalisationCostINR": 25000,
+    "chronic": false
+  },
+  {
+    "disease": "Leukemia Risk",
+    "avgAnnualCostINR": 900000,
+    "hospitalisationCostINR": 1800000,
+    "chronic": true
+  },
+  {
+    "disease": "Thalassemia",
+    "avgAnnualCostINR": 280000,
+    "hospitalisationCostINR": 500000,
+    "chronic": true
+  },
+  {
+    "disease": "Pancreatitis Risk",
+    "avgAnnualCostINR": 160000,
+    "hospitalisationCostINR": 420000,
+    "chronic": false
+  },
+  {
+    "disease": "Electrolyte Imbalance",
+    "avgAnnualCostINR": 12000,
+    "hospitalisationCostINR": 45000,
+    "chronic": false
+  }
+]

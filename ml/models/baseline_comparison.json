@@ -1,0 +1,182 @@
+{
+  "rules": {
+    "name": "Rules baseline",
+    "label_acc": 94.65,
+    "exact": 31.4,
+    "p_micro": 57.585385226370136,
+    "r_micro": 81.7822899041173,
+    "f1_micro": 67.58331391284082,
+    "p_macro": 75.58965041608462,
+    "r_macro": 77.38473665825215,
+    "f1_macro": 69.4994076190166
+  },
+  "model": {
+    "name": "Random Forest",
+    "label_acc": 98.7653846153846,
+    "exact": 74.4,
+    "p_micro": 89.93399339933993,
+    "r_micro": 92.2165820642978,
+    "f1_micro": 91.0609857978279,
+    "p_macro": 93.5442933081984,
+    "r_macro": 89.50043098943301,
+    "f1_macro": 90.93364214564666
+  },
+  "per_disease": [
+    {
+      "disease": "Allergy",
+      "support": 45,
+      "rules_f1": 94.5054945054945,
+      "model_f1": 95.55555555555556
+    },
+    {
+      "disease": "Anemia",
+      "support": 182,
+      "rules_f1": 75.0,
+      "model_f1": 99.45054945054946
+    },
+    {
+      "disease": "Bacterial Infection",
+      "support": 60,
+      "rules_f1": 69.56521739130434,
+      "model_f1": 98.30508474576271
+    },
+    {
+      "disease": "Chronic Kidney Disease",
+      "support": 43,
+      "rules_f1": 92.47311827956989,
+      "model_f1": 100.0
+    },
+    {
+      "disease": "Dengue",
+      "support": 11,
+      "rules_f1": 62.5,
+      "model_f1": 100.0
+    },
+    {
+      "disease": "Diabetes",
+      "support": 142,
+      "rules_f1": 97.59450171821305,
+      "model_f1": 99.29577464788733
+    },
+    {
+      "disease": "Dyslipidemia",
+      "support": 132,
+      "rules_f1": 52.33265720081136,
+      "model_f1": 81.06312292358804
+    },
+    {
+      "disease": "Electrolyte Imbalance",
+      "support": 21,
+      "rules_f1": 25.0,
+      "model_f1": 80.0
+    },
+    {
+      "disease": "Fatty Liver",
+      "support": 50,
+      "rules_f1": 56.25,
+      "model_f1": 96.0
+    },
+    {
+      "disease": "Gout",
+      "support": 24,
+      "rules_f1": 40.0,
+      "model_f1": 75.55555555555556
+    },
+    {
+      "disease": "Healthy",
+      "support": 220,
+      "rules_f1": 61.39817629179332,
+      "model_f1": 88.59649122807018
+    },
+    {
+      "disease": "Heart Disease",
+      "support": 89,
+      "rules_f1": 71.11111111111111,
+      "model_f1": 89.41176470588236
+    },
+    {
+      "disease": "Hypertension",
+      "support": 147,
+      "rules_f1": 75.33875338753387,
+      "model_f1": 94.27609427609428
+    },
+    {
+      "disease": "Hyperthyroidism",
+      "support": 18,
+      "rules_f1": 64.0,
+      "model_f1": 100.0
+    },
+    {
+      "disease": "Hypothyroidism",
+      "support": 53,
+      "rules_f1": 91.83673469387756,
+      "model_f1": 95.14563106796116
+    },
+    {
+      "disease": "Iron Deficiency",
+      "support": 68,
+      "rules_f1": 86.07594936708861,
+      "model_f1": 100.0
+    },
+    {
+      "disease": "Leukemia Risk",
+      "support": 9,
+      "rules_f1": 71.42857142857143,
+      "model_f1": 87.5
+    },
+    {
+      "disease": "Liver Disease",
+      "support": 57,
+      "rules_f1": 69.0909090909091,
+      "model_f1": 99.11504424778761
+    },
+    {
+      "disease": "Malaria",
+      "support": 9,
+      "rules_f1": 50.0,
+      "model_f1": 88.88888888888889
+    },
+    {
+      "disease": "Obesity Risk",
+      "support": 66,
+      "rules_f1": 37.5,
+      "model_f1": 58.620689655172406
+    },
+    {
+      "disease": "Pancreatitis Risk",
+      "support": 12,
+      "rules_f1": 95.65217391304348,
+      "model_f1": 73.68421052631578
+    },
+    {
+      "disease": "Prediabetes",
+      "support": 71,
+      "rules_f1": 36.17021276595745,
+      "model_f1": 95.71428571428572
+    },
+    {
+      "disease": "Thalassemia",
+      "support": 2,
+      "rules_f1": 100.0,
+      "model_f1": 100.0
+    },
+    {
+      "disease": "Viral Infection",
+      "support": 41,
+      "rules_f1": 61.016949152542374,
+      "model_f1": 92.3076923076923
+    },
+    {
+      "disease": "Vitamin B12 Deficiency",
+      "support": 76,
+      "rules_f1": 92.5,
+      "model_f1": 99.33774834437085
+    },
+    {
+      "disease": "Vitamin D Deficiency",
+      "support": 125,
+      "rules_f1": 78.64406779661017,
+      "model_f1": 76.45051194539249
+    }
+  ]
+}

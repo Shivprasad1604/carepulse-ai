@@ -1,0 +1,38 @@
+# CarePulse AI - single Python stack, no Node, no npm
+#
+# NOTE ON VERSION PINNING AND REPRODUCIBILITY
+# The model's exact score moves by roughly 1.5 F1 points between scikit-learn
+# releases, even with random_state=42 fixed, because the internals of
+# RandomForest and KNNImputer change between versions. Measured:
+#
+#   scikit-learn 1.8.0  ->  micro-F1 0.896
+#   scikit-learn 1.9.1  ->  micro-F1 0.911
+#
+# The rules baseline is unaffected at 0.676 either way, since it does no
+# learning. The documented headline figure is the conservative 0.896.
+# Pin scikit-learn to reproduce a specific number.
+
+# --- API layer ---
+fastapi>=0.115.0
+uvicorn[standard]>=0.30.6
+python-multipart>=0.0.9      # multipart/form-data file uploads
+pydantic>=2.9.2
+
+# --- User interface ---
+streamlit>=1.38.0
+
+# --- Machine learning ---
+pandas>=2.2.2
+numpy>=1.26.4
+scikit-learn>=1.8.0          # see the reproducibility note above
+joblib>=1.4.2
+
+# --- Document handling ---
+pymupdf>=1.24.9              # PDF text-layer extraction
+reportlab>=4.2.2             # generating sample lab reports for testing
+pytesseract>=0.3.10          # OCR fallback for scanned reports (needs the
+                             # tesseract binary: apt install tesseract-ocr)
+pillow>=10.4.0
+
+# --- Optional ---
+pymongo>=4.8.0               # omit and the JSON store is used automatically

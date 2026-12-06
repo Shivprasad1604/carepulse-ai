@@ -1,0 +1,10 @@
+__pycache__/
+*.pyc
+.env
+ml/models/*.pkl
+.streamlit/
+.pytest_cache/
+.venv/
+venv/
+*.log
+.DS_Store
